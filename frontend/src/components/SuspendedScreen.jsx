@@ -36,7 +36,7 @@ export default function SuspendedScreen({
   const formattedTime = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md bg-slate-900/60">
+    <div className="modal-backdrop z-[60] backdrop-blur-md bg-slate-900/60">
 
       {/* Center Warning Card */}
       <div className="relative bg-[#222a38] border-2 border-rose-500 rounded-3xl p-6 sm:p-10 max-w-lg w-full text-center shadow-xl space-y-6 z-10">
