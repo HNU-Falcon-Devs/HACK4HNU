@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Local Environment & Secrets
+.env.local
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Editor & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Storage & runtime uploads (kept private / out of public repo)
+storage/
+
+# Documentation (kept local)
+documentation/
+
+# Ensure build artifacts are tracked
+!frontend/dist/
+

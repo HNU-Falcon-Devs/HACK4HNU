@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #181e29;
+    color: #f1f5f9;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #151b24;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #10b981;
+}
+
+/* HNU Dual Stripe (Green & Yellow) */
+.hnu-navbar-edge {
+  width: 100%;
+}
+.hnu-navbar-edge-green {
+  height: 4px;
+  background-color: #006633;
+}
+.hnu-navbar-edge-yellow {
+  height: 3px;
+  background-color: #eab308;
+}
+
+/* CTFd-style Challenge Button with Blur + Green & Yellow Hover Glow */
+.ctfd-challenge-btn {
+  background-color: rgba(34, 42, 56, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #344054;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.ctfd-challenge-btn:hover {
+  background-color: rgba(39, 49, 66, 0.85);
+  border-color: #eab308;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.55), 0 0 24px rgba(234, 179, 8, 0.4);
+}
+
+.ctfd-challenge-btn-solved {
+  background-color: rgba(0, 102, 51, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #10b981;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.ctfd-challenge-btn-solved:hover {
+  background-color: rgba(0, 102, 51, 0.48);
+  border-color: #eab308;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.65), 0 0 24px rgba(234, 179, 8, 0.45);
+}
+
+/* Buttons */
+.hnu-btn-primary {
+  background-color: #006633;
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 0.75rem;
+  transition: background-color 0.15s ease-in-out;
+}
+.hnu-btn-primary:hover {
+  background-color: #007a3d;
+}
+
+.hnu-btn-gold {
+  background-color: #eab308;
+  color: #0f172a;
+  font-weight: 700;
+  border-radius: 0.75rem;
+  transition: background-color 0.15s ease-in-out;
+}
+.hnu-btn-gold:hover {
+  background-color: #ca8a04;
+}
+
+/* Glowing green Hack4HNU Logo */
+.hack4hnu-logo {
+  color: #22c55e;
+  text-shadow: 0 0 10px rgba(34, 197, 94, 0.8), 0 0 22px rgba(16, 185, 129, 0.5);
+}
+
+/* Smooth iOS-like page & modal transitions */
+@keyframes iosPageTransition {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ios-page-enter {
+  animation: iosPageTransition 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes iosModalTransition {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ios-modal-enter {
+  animation: iosModalTransition 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
