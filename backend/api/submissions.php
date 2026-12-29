@@ -32,7 +32,7 @@ switch ($action) {
         $challengeId = (int)($input['challenge_id'] ?? 0);
         $flag = trim($input['flag'] ?? '');
 
-        if (!$challengeId || empty($flag)) {
+        if (!$challengeId || $flag === '') {
             sendJsonResponse(['status' => 'error', 'message' => 'Challenge ID and flag are required.'], 400);
         }
 
@@ -42,13 +42,7 @@ switch ($action) {
             sendJsonResponse($result, $statusCode);
         } else {
             // Pre-database / Demo Mode Verification
-            if (!isValidFlagFormat($flag)) {
-                sendJsonResponse([
-                    'status' => 'error',
-                    'code' => 'INVALID_FORMAT',
-                    'message' => FLAG_FORMAT_ERROR
-                ], 400);
-            }
+            $validFormat = isValidFlagFormat($flag);
 
             // Load fallback challenges to test
             $manifestPath = __DIR__ . '/../../storage/challenges_data.json';
@@ -92,7 +86,7 @@ switch ($action) {
                 ]);
             }
 
-            $isCorrect = hash_equals($target['correct_flag'], $flag);
+            $isCorrect = $validFormat && hash_equals($target['correct_flag'], $flag);
 
             // Log this team submission for accurate team analytics
             $_SESSION['demo_team_submissions'][$teamKey][] = [
@@ -129,9 +123,9 @@ switch ($action) {
                 $_SESSION['demo_failed_attempts'] = ($_SESSION['demo_failed_attempts'] ?? 0) + 1;
                 sendJsonResponse([
                     'status' => 'error',
-                    'code' => 'INCORRECT_FLAG',
-                    'message' => 'Incorrect flag. Please analyze the materials and try again.'
-                ]);
+                    'code' => $validFormat ? 'INCORRECT_FLAG' : 'INVALID_FORMAT',
+                    'message' => $validFormat ? 'Incorrect flag. Please analyze the materials and try again.' : FLAG_FORMAT_ERROR
+                ], $validFormat ? 200 : 400);
             }
         }
         break;

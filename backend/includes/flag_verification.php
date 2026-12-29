@@ -29,13 +29,7 @@ function verifyAndProcessFlag($userId, $username, $challengeId, $submittedFlag, 
     $submittedFlag = trim($submittedFlag);
 
     // 1. Validate flag format
-    if (!isValidFlagFormat($submittedFlag)) {
-        return [
-            'status' => 'error',
-            'code' => 'INVALID_FORMAT',
-            'message' => FLAG_FORMAT_ERROR
-        ];
-    }
+    $validFormat = isValidFlagFormat($submittedFlag);
 
     // 2. Fetch challenge details
     $stmt = $pdo->prepare("SELECT id, title, points, correct_flag, is_enabled FROM challenges WHERE id = ? LIMIT 1");
@@ -101,7 +95,7 @@ function verifyAndProcessFlag($userId, $username, $challengeId, $submittedFlag, 
     }
 
     // 4. Case-sensitive comparison
-    $isCorrect = (int)hash_equals($challenge['correct_flag'], $submittedFlag);
+    $isCorrect = (int)($validFormat && hash_equals($challenge['correct_flag'], $submittedFlag));
     $pointsToAward = $isCorrect ? (int)$challenge['points'] : 0;
 
     // 5. Record the submission in submissions table
@@ -112,7 +106,7 @@ function verifyAndProcessFlag($userId, $username, $challengeId, $submittedFlag, 
     $subStmt->execute([
         $userId,
         $challengeId,
-        $submittedFlag,
+        strlen($submittedFlag) > 255 ? '[oversized submission]' : $submittedFlag,
         $isCorrect,
         $ip,
         substr($userAgent, 0, 250),
@@ -165,8 +159,8 @@ function verifyAndProcessFlag($userId, $username, $challengeId, $submittedFlag, 
 
         return [
             'status' => 'error',
-            'code' => 'INCORRECT_FLAG',
-            'message' => 'Incorrect flag. Please analyze the materials and try again.'
+            'code' => $validFormat ? 'INCORRECT_FLAG' : 'INVALID_FORMAT',
+            'message' => $validFormat ? 'Incorrect flag. Please analyze the materials and try again.' : FLAG_FORMAT_ERROR
         ];
     }
 }
