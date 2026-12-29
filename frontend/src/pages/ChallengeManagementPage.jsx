@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../services/api';
+import { Lightbulb } from 'lucide-react';
+import { ManageHints } from '../components/ChallengeHints';
 
 const CATEGORIES = [
   'AI/ML Security',
@@ -30,6 +32,7 @@ export default function ChallengeManagementPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [editChallenge, setEditChallenge] = useState(null);
+  const [hintChallenge, setHintChallenge] = useState(null);
   const [editFiles, setEditFiles] = useState([]);
   const [editPhoto, setEditPhoto] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -156,7 +159,7 @@ export default function ChallengeManagementPage() {
   };
 
   const handleDeleteChallenge = async (id, title) => {
-    if (!confirm(`Delete challenge "${title}"? This cannot be undone.`)) return;
+    if (!confirm(`Delete challenge "${title}"? Its hints will be removed and hint costs refunded. This cannot be undone.`)) return;
     const res = await api.deleteChallenge(id);
     if (res.status === 'success') {
       loadChallenges();
@@ -265,7 +268,13 @@ export default function ChallengeManagementPage() {
                   return (
                     <tr key={ch.id} className="hover:bg-[#293244]/50 transition-colors">
                       <td className="px-5 py-3.5 text-slate-400 font-bold">#{ch.id}</td>
-                      <td className="px-5 py-3.5 font-bold text-slate-100 whitespace-nowrap">{ch.title}</td>
+                      <td className="px-5 py-3.5 font-bold text-slate-100 whitespace-nowrap">
+                        {ch.title}
+                        <button type="button" onClick={() => setHintChallenge(ch)}
+                          className="mt-1.5 flex items-center gap-1 rounded-md border border-amber-400/30 bg-amber-400/5 px-2 py-1 text-[11px] text-amber-300 hover:bg-amber-400/15">
+                          <Lightbulb size={13} aria-hidden="true" /> Hints
+                        </button>
+                      </td>
                       <td className="px-5 py-3.5 text-slate-300 whitespace-nowrap">{ch.author || 'Hack4HNU'}</td>
                       <td className="px-5 py-3.5 text-[#10b981] font-bold whitespace-nowrap">{ch.category}</td>
                       <td className="px-5 py-3.5">
@@ -343,6 +352,8 @@ export default function ChallengeManagementPage() {
           </table>
         </div>
       </div>
+
+      {hintChallenge && <ManageHints challenge={hintChallenge} onClose={() => setHintChallenge(null)} />}
 
       {/* Edit Challenge Modal */}
       {editChallenge && (

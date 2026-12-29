@@ -62,6 +62,26 @@ export const api = {
   getChallengeSolvers: (id) => 
     request(`/challenges.php?action=solvers&id=${id}`),
 
+  getHints: (challengeId) => request(`/hints.php?challenge_id=${challengeId}`),
+
+  saveHint: (challengeId, hint) =>
+    request(`/hints.php?action=${hint.id ? 'update' : 'create'}`, {
+      method: 'POST',
+      body: JSON.stringify({ challenge_id: challengeId, hint_id: hint.id, content: hint.content, cost: hint.cost })
+    }),
+
+  deleteHint: (challengeId, hintId) =>
+    request('/hints.php?action=delete', {
+      method: 'POST',
+      body: JSON.stringify({ challenge_id: challengeId, hint_id: hintId })
+    }),
+
+  unlockHint: (challengeId, hint, confirmed) =>
+    request('/hints.php?action=unlock', {
+      method: 'POST',
+      body: JSON.stringify({ challenge_id: challengeId, hint_id: hint.id, expected_cost: hint.cost, confirmed })
+    }),
+
   updateChallenge: (payload) =>
     request('/challenges.php?action=update', {
       method: 'POST',

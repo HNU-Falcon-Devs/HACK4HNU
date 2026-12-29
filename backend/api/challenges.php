@@ -12,6 +12,7 @@ require_once __DIR__ . '/../middleware/auth.php';
 require_once __DIR__ . '/../middleware/admin.php';
 require_once __DIR__ . '/../includes/upload_handler.php';
 require_once __DIR__ . '/../includes/flag_format.php';
+require_once __DIR__ . '/../includes/challenge_hints.php';
 
 setupCorsHeaders();
 ensureSessionStarted();
@@ -297,7 +298,7 @@ switch ($action) {
         break;
 
     case 'update':
-        requireAdmin();
+        $admin = requireAdmin();
         $input = json_decode(file_get_contents('php://input'), true) ?? $_POST;
         $challengeId = (int)($input['id'] ?? 0);
 
@@ -309,6 +310,8 @@ switch ($action) {
         if ($dbConnected && $pdo) {
             ensureCategoryVarchar($pdo);
             ensureAuthorColumn($pdo);
+            ensureHintStorage($pdo);
+            $pdo->beginTransaction();
             $stmt = $pdo->prepare("
                 UPDATE challenges SET
                     title = ?,
@@ -334,6 +337,8 @@ switch ($action) {
                 isset($input['is_enabled']) ? (int)$input['is_enabled'] : 1,
                 $challengeId
             ]);
+            announcePendingHints($pdo, $challengeId, $admin['id']);
+            $pdo->commit();
 
             sendJsonResponse(['status' => 'success', 'message' => 'Challenge updated successfully']);
         } else {
@@ -362,13 +367,17 @@ switch ($action) {
         break;
 
     case 'toggle':
-        requireAdmin();
+        $admin = requireAdmin();
         $input = json_decode(file_get_contents('php://input'), true) ?? $_POST;
         $challengeId = (int)($input['id'] ?? 0);
 
         if ($dbConnected && $pdo) {
+            ensureHintStorage($pdo);
+            $pdo->beginTransaction();
             $stmt = $pdo->prepare("UPDATE challenges SET is_enabled = NOT is_enabled WHERE id = ?");
             $stmt->execute([$challengeId]);
+            announcePendingHints($pdo, $challengeId, $admin['id']);
+            $pdo->commit();
             sendJsonResponse(['status' => 'success', 'message' => 'Challenge status toggled']);
         } else {
             $list = getFallbackChallenges();
@@ -458,9 +467,13 @@ switch ($action) {
             sendJsonResponse(['status' => 'error', 'message' => 'Challenge ID required'], 400);
         }
         if ($dbConnected && $pdo) {
+            ensureHintStorage($pdo);
+            $pdo->beginTransaction();
+            $pdo->prepare("DELETE a FROM announcements a JOIN challenge_hints h ON h.announcement_id = a.id WHERE h.challenge_id = ?")->execute([$challengeId]);
             $pdo->prepare("DELETE FROM solves WHERE challenge_id = ?")->execute([$challengeId]);
             $pdo->prepare("DELETE FROM challenge_attachments WHERE challenge_id = ?")->execute([$challengeId]);
             $pdo->prepare("DELETE FROM challenges WHERE id = ?")->execute([$challengeId]);
+            $pdo->commit();
             sendJsonResponse(['status' => 'success', 'message' => 'Challenge deleted']);
         } else {
             $list = getFallbackChallenges();

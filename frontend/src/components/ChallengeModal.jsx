@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { api } from '../services/api';
+import ChallengeHints from './ChallengeHints';
 
 export default function ChallengeModal({ challenge, onClose, onSolveSuccess, onInstanceChange, isAdmin, user }) {
   const [flag, setFlag] = useState('');
@@ -290,6 +291,8 @@ export default function ChallengeModal({ challenge, onClose, onSolveSuccess, onI
               </div>
             </div>
           )}
+
+          <ChallengeHints key={challenge.id} challengeId={challenge.id} />
 
           {/* Administrator Flag Preview */}
           {isAdmin && challenge.correct_flag && (

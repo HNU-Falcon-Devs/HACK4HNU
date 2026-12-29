@@ -11,6 +11,7 @@
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../middleware/auth.php';
+require_once __DIR__ . '/../includes/challenge_hints.php';
 
 setupCorsHeaders();
 ensureSessionStarted();
@@ -69,12 +70,13 @@ if ($dbConnected && $pdo) {
             SELECT COUNT(DISTINCT s.challenge_id), COALESCE(SUM(s.points), 0)
             FROM solves s
             JOIN users u ON s.user_id = u.id
-            WHERE u.team_id = ?
+            WHERE u.team_id = ? AND u.role = 'participant' AND u.is_active = 1
         ");
         $stmtTeamSolves->execute([$teamId]);
         [$teamSolvedCount, $teamTotalPoints] = $stmtTeamSolves->fetch(PDO::FETCH_NUM);
         $teamSolvedCount = (int)$teamSolvedCount;
-        $teamTotalPoints = (int)$teamTotalPoints;
+        ensureHintStorage($pdo);
+        $teamTotalPoints = (int)$teamTotalPoints - teamHintSpend($pdo, $teamId);
 
         // Team members (the 4 participants)
         $stmtMembers = $pdo->prepare("

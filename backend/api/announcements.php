@@ -62,7 +62,7 @@ switch ($action) {
                 SELECT a.id, a.title, a.content, a.category, a.is_pinned, a.created_at, u.username as author
                 FROM announcements a
                 JOIN users u ON a.author_id = u.id
-                ORDER BY a.is_pinned DESC, a.created_at DESC
+                ORDER BY a.is_pinned DESC, a.created_at DESC, a.id DESC
             ");
             $announcements = $stmt->fetchAll();
             foreach ($announcements as &$a) {

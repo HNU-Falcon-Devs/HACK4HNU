@@ -28,8 +28,8 @@ export default function LeaderboardPage({ currentUser }) {
   const [adminTargetSolves, setAdminTargetSolves] = useState([]);
   const [adminTargetLoading, setAdminTargetLoading] = useState(false);
 
-  const openAdminTargetSolves = async (type, id, label, points) => {
-    setAdminTargetModal({ type, id, label, points });
+  const openAdminTargetSolves = async (type, id, label, points, hintSpend = 0) => {
+    setAdminTargetModal({ type, id, label, points, hintSpend });
     setAdminTargetSolves([]);
     setAdminTargetLoading(true);
     const res = await api.getAdminTargetSolves(type, id, label);
@@ -148,6 +148,7 @@ export default function LeaderboardPage({ currentUser }) {
           </h1>
           <p className="text-xs font-mono text-slate-400 mt-1.5">
             {team.total_points} PTS &bull; {team.challenges_solved} Solved
+            {team.hint_spend > 0 && <span className="text-amber-300"> &bull; {team.hint_spend} spent on hints</span>}
           </p>
         </div>
 
@@ -406,7 +407,7 @@ export default function LeaderboardPage({ currentUser }) {
                   filteredTeams.map((t) => (
                     <tr
                       key={t.team_id}
-                      onClick={() => openAdminTargetSolves('team', t.team_id, t.team_name, t.total_points)}
+                      onClick={() => openAdminTargetSolves('team', t.team_id, t.team_name, t.total_points, t.hint_spend)}
                       className={`odd:bg-[#222a38]/50 even:bg-[#222a38]/20 hover:bg-[#293244]/70 transition-colors cursor-pointer ${getTopRankRowAccent(t.rank)}`}
                     >
                       <td className="pl-2 sm:pl-6 py-4 whitespace-nowrap text-white">
@@ -508,6 +509,7 @@ export default function LeaderboardPage({ currentUser }) {
                 </h3>
                 <p className="text-xs font-mono text-slate-400 mt-0.5">
                   {adminTargetModal.type === 'team' ? 'Team Solved Challenges' : 'Participant Solved Challenges'} &bull; {adminTargetModal.points ?? 0} PTS
+                  {adminTargetModal.hintSpend > 0 && <span className="text-amber-300"> &bull; {adminTargetModal.hintSpend} spent on hints</span>}
                 </p>
               </div>
               <button

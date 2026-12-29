@@ -16,6 +16,9 @@ export default function AnnouncementsPage({ user, isAdmin }) {
 
   useEffect(() => {
     loadAnnouncements();
+    const onPublished = (event) => setAnnouncements(event.detail);
+    window.addEventListener('hnu:announcements', onPublished);
+    return () => window.removeEventListener('hnu:announcements', onPublished);
   }, []);
 
   const loadAnnouncements = async () => {

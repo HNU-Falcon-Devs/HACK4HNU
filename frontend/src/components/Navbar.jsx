@@ -94,6 +94,9 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, dbConn
           const newlyPublished = res.announcements.filter(
             announcement => !seenAnnouncementIds.current.has(announcement.id)
           );
+          if (newlyPublished.length) {
+            window.dispatchEvent(new CustomEvent('hnu:announcements', { detail: res.announcements }));
+          }
           if (!isAdmin && newlyPublished.length > 0) {
             const announcement = newlyPublished[0];
             playAnnouncementSound();
