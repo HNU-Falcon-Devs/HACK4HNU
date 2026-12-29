@@ -23,6 +23,8 @@ export default function ChallengeExplorer({ user, isAdmin }) {
   const [challenges, setChallenges] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeChallenge, setActiveChallenge] = useState(null);
+  const [launchReadyAt, setLaunchReadyAt] = useState(0);
+  const startCooldown = seconds => setLaunchReadyAt(Date.now() + seconds * 1000);
   const audioCtxRef = useRef(null);
 
   useEffect(() => {
@@ -92,6 +94,7 @@ export default function ChallengeExplorer({ user, isAdmin }) {
     const res = await api.getChallenges({});
     if (res.status === 'success' && res.challenges) {
       setChallenges(res.challenges);
+      if (res.launch_cooldown) startCooldown(res.launch_cooldown);
     }
     setLoading(false);
   };
@@ -118,9 +121,7 @@ export default function ChallengeExplorer({ user, isAdmin }) {
     setChallenges(prev => prev.map(ch =>
       ch.id === challengeId ? { ...ch, active_instance: instance } : ch
     ));
-    if (activeChallenge && activeChallenge.id === challengeId) {
-      setActiveChallenge(prev => ({ ...prev, active_instance: instance }));
-    }
+    setActiveChallenge(prev => prev?.id === challengeId ? { ...prev, active_instance: instance } : prev);
   };
 
   // Build grouped categories including any custom ones
@@ -205,6 +206,8 @@ export default function ChallengeExplorer({ user, isAdmin }) {
           onClose={() => setActiveChallenge(null)}
           onSolveSuccess={handleSolveSuccess}
           onInstanceChange={handleInstanceChange}
+          launchReadyAt={launchReadyAt}
+          onCooldown={startCooldown}
           isAdmin={isAdmin}
           user={user}
         />

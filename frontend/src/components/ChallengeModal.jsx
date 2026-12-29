@@ -3,7 +3,14 @@ import { createPortal } from 'react-dom';
 import { api } from '../services/api';
 import ChallengeHints from './ChallengeHints';
 
-export default function ChallengeModal({ challenge, onClose, onSolveSuccess, onInstanceChange, isAdmin, user }) {
+export default function ChallengeModal({ challenge, onClose, onSolveSuccess, onInstanceChange, isAdmin, user, launchReadyAt = 0, onCooldown }) {
+  const [now, setNow] = useState(Date.now);
+  const wait = Math.max(0, Math.ceil((launchReadyAt - now) / 1000));
+  useEffect(() => {
+    if (!wait) return;
+    const timer = setTimeout(() => setNow(Date.now()), Math.min(1000, launchReadyAt - Date.now()));
+    return () => clearTimeout(timer);
+  }, [launchReadyAt, now, wait]);
   const [flag, setFlag] = useState('');
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState(null);
@@ -69,6 +76,11 @@ export default function ChallengeModal({ challenge, onClose, onSolveSuccess, onI
     setLaunching(true);
     const res = await api.launchChallenge(challenge.id);
     setLaunching(false);
+    if (res.launch_cooldown) {
+      setNow(Date.now());
+      onCooldown(res.launch_cooldown);
+      if (res.status !== 'success') return;
+    }
     if (res.status === 'success' && res.instance) {
       setInstance(res.instance);
       setRemainingSec(res.instance.remaining_seconds || 3600);
@@ -215,15 +227,15 @@ export default function ChallengeModal({ challenge, onClose, onSolveSuccess, onI
               {!instance ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <p className="text-xs text-slate-400 font-sans">
-                    Start a dedicated target instance to reveal and connect to the challenge IP address.
+                    {wait ? 'Wait one minute between instance launches.' : 'Start a dedicated target instance to reveal and connect to the challenge IP address.'}
                   </p>
                   <button
                     type="button"
                     onClick={handleLaunchInstance}
-                    disabled={launching}
+                    disabled={launching || wait > 0}
                     className="px-4 py-2.5 rounded-xl bg-[#006633] hover:bg-[#007a3d] border border-[#eab308]/70 text-white text-xs font-mono font-bold tracking-wider uppercase transition-all hover:shadow-[0_0_12px_rgba(16,185,129,0.5),0_0_20px_rgba(234,179,8,0.35)] shrink-0 disabled:opacity-50"
                   >
-                    {launching ? 'Launching IP...' : 'Launch Instance'}
+                    {launching ? 'Launching IP...' : wait ? `Wait ${formatDuration(wait)}` : 'Launch Instance'}
                   </button>
                 </div>
               ) : (

@@ -92,6 +92,34 @@ function isUploadedPreviewPhoto($imagePath) {
     return file_exists($full) && is_file($full);
 }
 
+function launchCooldown($pdo, $user, bool $claim = false): int {
+    if (!$user) return 0;
+    $id = (int)$user['id'];
+    if (!$pdo) {
+        $now = time();
+        $left = max(0, ($_SESSION['next_launch'][$id] ?? 0) - $now);
+        if ($claim && !$left) $_SESSION['next_launch'][$id] = $now + 60;
+        return $left;
+    }
+    if (!$pdo->query("SHOW TABLES LIKE 'launch_cooldowns'")->fetchColumn()) {
+        if (!$claim) return 0;
+        $pdo->exec('CREATE TABLE IF NOT EXISTS launch_cooldowns (
+            user_id INT UNSIGNED PRIMARY KEY, ready_at DATETIME(6) NOT NULL
+        ) ENGINE=InnoDB');
+    }
+    if ($claim) {
+        // A concurrent launch cannot extend or bypass an existing cooldown.
+        $stmt = $pdo->prepare('INSERT INTO launch_cooldowns VALUES (?, NOW(6) + INTERVAL 60 SECOND)
+            ON DUPLICATE KEY UPDATE ready_at = IF(ready_at <= NOW(6), NOW(6) + INTERVAL 60 SECOND, ready_at)');
+        $stmt->execute([$id]);
+        if ($stmt->rowCount() > 0) return 0;
+    }
+    $stmt = $pdo->prepare('SELECT CEIL(TIMESTAMPDIFF(MICROSECOND, NOW(6), ready_at) / 1000000)
+        FROM launch_cooldowns WHERE user_id = ?');
+    $stmt->execute([$id]);
+    return max($claim ? 1 : 0, (int)$stmt->fetchColumn());
+}
+
 function getInstanceOwnerKey($user) {
     if (!$user) return 'guest';
     if (!empty($user['team_id'])) return 'team_' . (int)$user['team_id'];
@@ -213,6 +241,7 @@ switch ($action) {
                 'status' => 'success',
                 'db_connected' => true,
                 'count' => count($output),
+                'launch_cooldown' => launchCooldown($pdo, $currentUser),
                 'challenges' => $output
             ]);
         } else {
@@ -258,6 +287,7 @@ switch ($action) {
                 'db_connected' => false,
                 'is_demo' => true,
                 'count' => count($filtered),
+                'launch_cooldown' => launchCooldown(null, $currentUser),
                 'challenges' => $filtered
             ]);
         }
@@ -743,6 +773,13 @@ switch ($action) {
             sendJsonResponse(['status' => 'error', 'message' => 'No target IP/host configured for this challenge'], 400);
         }
 
+        $wait = launchCooldown($dbConnected ? $pdo : null, $user, true);
+        if ($wait) {
+            header("Retry-After: $wait");
+            sendJsonResponse(['status' => 'error', 'launch_cooldown' => $wait,
+                'message' => "Wait $wait seconds before launching another instance."], 429);
+        }
+
         // Normalize display address and optional HTTP URL
         $cleanTarget = preg_replace('/^(Target IP:|Target:|Domain:)\s*/i', '', $targetInfo);
         $launchUrl = null;
@@ -779,6 +816,7 @@ switch ($action) {
         sendJsonResponse([
             'status' => 'success',
             'message' => 'Target instance launched',
+            'launch_cooldown' => 60,
             'instance' => $instance
         ]);
         break;
