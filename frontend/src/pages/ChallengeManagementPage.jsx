@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { Lightbulb } from 'lucide-react';
 import { ManageHints } from '../components/ChallengeHints';
+import ChallengeExplorer from './ChallengeExplorer';
 
 const CATEGORIES = [
   'AI/ML Security',
@@ -28,6 +29,7 @@ const BLANK_CHALLENGE = {
 };
 
 export default function ChallengeManagementPage() {
+  const [preview, setPreview] = useState(false);
   const [challenges, setChallenges] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -178,6 +180,18 @@ export default function ChallengeManagementPage() {
     c.slug.toLowerCase().includes(search.toLowerCase())
   );
 
+  if (preview) return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-3 font-mono text-sm">
+        <h1 className="text-slate-200">Participant View · Read only</h1>
+        <button className="text-emerald-400 hover:underline" onClick={() => setPreview(false)}>
+          ← Back to management
+        </button>
+      </div>
+      <ChallengeExplorer isAdmin />
+    </div>
+  );
+
   return (
     <div className="space-y-6">
 
@@ -193,6 +207,9 @@ export default function ChallengeManagementPage() {
         </div>
 
         <div className="flex items-center space-x-2">
+          <button onClick={() => setPreview(true)} className="px-3 py-2 border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 rounded-xl text-xs font-mono">
+            Participant View
+          </button>
           <button
             onClick={loadChallenges}
             disabled={loading}

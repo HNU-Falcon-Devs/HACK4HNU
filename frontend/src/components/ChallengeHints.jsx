@@ -54,6 +54,11 @@ export default function ChallengeHints({ challengeId }) {
       setRevealed(null);
       return;
     }
+    const hint = data.hints.find(item => item.id === id);
+    if (hint?.content !== undefined) {
+      setRevealed(hint);
+      return;
+    }
     const res = await submit(() => api.revealHint(challengeId, id));
     if (res.status === 'success') setRevealed({ id, content: res.content });
   };

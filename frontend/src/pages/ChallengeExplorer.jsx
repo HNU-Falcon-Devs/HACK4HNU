@@ -93,7 +93,7 @@ export default function ChallengeExplorer({ user, isAdmin }) {
     setLoading(true);
     const res = await api.getChallenges({});
     if (res.status === 'success' && res.challenges) {
-      setChallenges(res.challenges);
+      setChallenges(isAdmin ? res.challenges.filter(ch => ch.is_enabled) : res.challenges);
       if (res.launch_cooldown) startCooldown(res.launch_cooldown);
     }
     setLoading(false);
@@ -208,7 +208,7 @@ export default function ChallengeExplorer({ user, isAdmin }) {
           onInstanceChange={handleInstanceChange}
           launchReadyAt={launchReadyAt}
           onCooldown={startCooldown}
-          isAdmin={isAdmin}
+          readOnly={isAdmin}
           user={user}
         />
       )}

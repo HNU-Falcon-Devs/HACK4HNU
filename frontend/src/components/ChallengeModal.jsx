@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { api } from '../services/api';
 import ChallengeHints from './ChallengeHints';
 
-export default function ChallengeModal({ challenge, onClose, onSolveSuccess, onInstanceChange, isAdmin, user, launchReadyAt = 0, onCooldown }) {
+export default function ChallengeModal({ challenge, onClose, onSolveSuccess, onInstanceChange, isAdmin, readOnly = false, user, launchReadyAt = 0, onCooldown }) {
   const [now, setNow] = useState(Date.now);
   const wait = Math.max(0, Math.ceil((launchReadyAt - now) / 1000));
   useEffect(() => {
@@ -211,7 +211,7 @@ export default function ChallengeModal({ challenge, onClose, onSolveSuccess, onI
           {isAdmin ? adminPreviewSection : descriptionSection}
 
           {/* Launch Target IP / Instance Section (CTFd-style Launcher) */}
-          {challenge.target_info && (
+          {!readOnly && challenge.target_info && (
             <div className="bg-[#151b24] border border-[#344054] rounded-xl p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs uppercase font-mono font-bold text-[#eab308] tracking-wider">
@@ -328,7 +328,7 @@ export default function ChallengeModal({ challenge, onClose, onSolveSuccess, onI
           )}
 
           {/* Flag Submission Form */}
-          <form onSubmit={handleSubmit} className="space-y-3 pt-2">
+          {!readOnly && <form onSubmit={handleSubmit} className="space-y-3 pt-2">
             <label className="block text-xs uppercase font-mono tracking-wider text-slate-300 font-medium">
               Submit flag
             </label>
@@ -352,7 +352,7 @@ export default function ChallengeModal({ challenge, onClose, onSolveSuccess, onI
                 {loading ? 'Checking...' : challenge.is_solved ? 'Solved' : 'Submit Flag'}
               </button>
             </div>
-          </form>
+          </form>}
 
         </div>
 
