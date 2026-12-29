@@ -374,7 +374,6 @@ Public self-registration is strictly disabled to prevent unauthorized accounts d
 
 ### Developers
 
- 
 | Name    | Role                    |  
 | :---    | :---                    | 
 | Jailoy  | Database Manager        | 
@@ -388,5 +387,5 @@ Public self-registration is strictly disabled to prevent unauthorized accounts d
 ---
 
 <div align="center">
-  <sub>Holy Name University - College of Computer Studies * Cybersecurity Challenge Platform</sub>
+  <sub>Holy Name University - College of Engineering and Computer Studies | Cybersecurity Challenge Platform</sub>
 </div>
