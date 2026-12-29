@@ -143,7 +143,7 @@ export default function IpManagementPage() {
 
       {/* Manual Rule Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="modal-backdrop bg-black/85 backdrop-blur-md">
           <div className="bg-[#1a2234] border border-[#26334a] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 font-mono text-xs">
             <h3 className="text-base font-bold text-white font-mono">Apply Custom IP Policy</h3>
             

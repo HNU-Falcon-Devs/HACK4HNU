@@ -114,7 +114,7 @@ export default function RulesPage({ isAdmin = false }) {
       )}
 
       {showModal && isAdmin && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/65 p-4 backdrop-blur-sm">
+        <div className="modal-backdrop bg-black/65 backdrop-blur-sm">
           <div className="w-full max-w-lg space-y-4 rounded-2xl border border-[#344054] bg-[#222a38] p-6 shadow-xl">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-slate-100">

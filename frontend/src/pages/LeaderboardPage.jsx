@@ -258,7 +258,7 @@ export default function LeaderboardPage({ currentUser }) {
 
         {/* Player Solves Modal (shows ONLY what the clicked player solved) */}
         {selectedPlayer && createPortal(
-          <div className="fixed inset-0 z-50 overflow-y-auto bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="modal-backdrop bg-black/65 backdrop-blur-sm">
             <div className="ios-modal-enter bg-[#222a38] border border-[#344054] rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
               <div className="flex items-center justify-between px-6 py-4 bg-[#1c2330] border-b border-[#344054]">
                 <div>
@@ -499,7 +499,7 @@ export default function LeaderboardPage({ currentUser }) {
 
       {/* Admin Target Solves Modal (shown only when clicking a team or participant) */}
       {adminTargetModal && createPortal(
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="modal-backdrop bg-black/65 backdrop-blur-sm">
           <div className="ios-modal-enter bg-[#222a38] border border-[#344054] rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 bg-[#1c2330] border-b border-[#344054]">
               <div>

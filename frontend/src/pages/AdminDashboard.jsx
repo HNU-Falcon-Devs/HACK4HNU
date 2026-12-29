@@ -327,7 +327,7 @@ export default function AdminDashboard() {
 
       {/* ── Edit Time Modal ───────────────────────────────────────────────── */}
       {editingTime && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="modal-backdrop bg-black/65 backdrop-blur-sm">
           <div className="bg-[#222a38] border border-[#344054] rounded-2xl p-6 w-full max-w-sm shadow-xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-100 font-mono">Set Timer</h3>

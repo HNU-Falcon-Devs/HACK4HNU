@@ -72,7 +72,7 @@ export default function InvestigateIpModal({ ip, onClose, onActionSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="modal-backdrop bg-black/65 backdrop-blur-sm">
       <div className="relative bg-[#222a38] border border-[#344054] rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden my-6 max-h-[90vh] flex flex-col">
 
         {/* Header */}

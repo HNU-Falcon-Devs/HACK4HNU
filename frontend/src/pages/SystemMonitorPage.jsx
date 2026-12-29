@@ -633,7 +633,7 @@ export default function SystemMonitorPage() {
 
           {/* Add IP Modal */}
           {showAddIpModal && (
-            <div className="fixed inset-0 z-50 overflow-y-auto bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="modal-backdrop bg-black/65 backdrop-blur-sm">
               <div className="bg-[#222a38] border border-[#344054] rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 font-mono text-xs">
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-bold text-slate-100">Apply IP Policy</h3>

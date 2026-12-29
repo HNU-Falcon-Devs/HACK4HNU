@@ -144,11 +144,11 @@ export default function ChallengeModal({ challenge, onClose, onSolveSuccess, onI
   ) : null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="ios-modal-enter relative bg-[#222a38] border border-[#344054] rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-8">
+    <div className="modal-backdrop bg-black/65 backdrop-blur-sm">
+      <div className="ios-modal-enter relative flex flex-col max-h-full bg-[#222a38] border border-[#344054] rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden">
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#344054] bg-[#1c2330]">
+        <div className="flex shrink-0 items-center justify-between px-6 py-4 border-b border-[#344054] bg-[#1c2330]">
           <div className="flex items-center space-x-2.5 flex-wrap gap-y-1">
             {isAdmin && (
               <>
@@ -175,7 +175,7 @@ export default function ChallengeModal({ challenge, onClose, onSolveSuccess, onI
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <div className="min-h-0 p-6 space-y-5 max-h-[82vh] overflow-y-auto overscroll-contain">
 
           {/* Title & Points */}
           <div className="flex items-start justify-between gap-4">

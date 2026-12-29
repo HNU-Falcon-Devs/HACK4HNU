@@ -515,7 +515,7 @@ export default function AccountsPage() {
 
       {/* ═══ Create Team Modal ══════════════════════════════════════════════ */}
       {showCreateTeam && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="modal-backdrop bg-black/65 backdrop-blur-sm">
           <div className="bg-[#222a38] border border-[#344054] rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-5">
             <div className="flex items-center justify-between">
               <div>
@@ -628,7 +628,7 @@ export default function AccountsPage() {
 
       {/* ═══ Add Admin Modal ══════════════════════════════════════════════ */}
       {showAddAdmin && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="modal-backdrop bg-black/65 backdrop-blur-sm">
           <div className="bg-[#222a38] border border-[#344054] rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-slate-100 font-mono flex items-center space-x-2">
