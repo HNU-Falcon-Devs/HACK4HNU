@@ -96,52 +96,7 @@ switch ($action) {
                 sendJsonResponse(['status' => 'error', 'message' => 'Invalid username or password.'], 401);
             }
         } else {
-            // DATABASE NOT YET CONNECTED: Clear fallback demo mode
-            // 4 participants per team + 1 administrator
-            $demoAccounts = [
-                'admin'          => ['pass' => 'Admin@HNU2026!', 'role' => 'admin',       'id' => 1, 'team_id' => null, 'team_name' => null],
-                // Team Alpha (4 Participants)
-                'cyberspartan'   => ['pass' => 'Participant123!', 'role' => 'participant', 'id' => 2, 'team_id' => 1,    'team_name' => 'Team Alpha'],
-                'alpha_hunter'   => ['pass' => 'Participant123!', 'role' => 'participant', 'id' => 3, 'team_id' => 1,    'team_name' => 'Team Alpha'],
-                'alpha_sentry'   => ['pass' => 'Participant123!', 'role' => 'participant', 'id' => 4, 'team_id' => 1,    'team_name' => 'Team Alpha'],
-                'alpha_vanguard' => ['pass' => 'Participant123!', 'role' => 'participant', 'id' => 5, 'team_id' => 1,    'team_name' => 'Team Alpha'],
-                // Team Bravo (4 Participants)
-                'bravo_falcon'   => ['pass' => 'Participant123!', 'role' => 'participant', 'id' => 6, 'team_id' => 2,    'team_name' => 'Team Bravo'],
-                'bravo_shadow'   => ['pass' => 'Participant123!', 'role' => 'participant', 'id' => 7, 'team_id' => 2,    'team_name' => 'Team Bravo'],
-                'bravo_cipher'   => ['pass' => 'Participant123!', 'role' => 'participant', 'id' => 8, 'team_id' => 2,    'team_name' => 'Team Bravo'],
-                'bravo_specter'  => ['pass' => 'Participant123!', 'role' => 'participant', 'id' => 9, 'team_id' => 2,    'team_name' => 'Team Bravo']
-            ];
-
-            $overridePass = $_SESSION['demo_password_overrides'][$username] ?? null;
-            $expectedPass = $overridePass !== null ? $overridePass : ($demoAccounts[$username]['pass'] ?? null);
-
-            if (isset($demoAccounts[$username]) && $password === $expectedPass) {
-                $acc = $demoAccounts[$username];
-                $_SESSION['user_id'] = $acc['id'];
-                $_SESSION['username'] = $username;
-                $_SESSION['role'] = $acc['role'];
-                $_SESSION['team_id'] = $acc['team_id'];
-                $_SESSION['team_name'] = $acc['team_name'];
-
-                sendJsonResponse([
-                    'status' => 'success',
-                    'message' => 'Logged in (DEMO MODE: MySQL database not yet imported)',
-                    'db_connected' => false,
-                    'is_demo' => true,
-                    'user' => [
-                        'id' => $acc['id'],
-                        'username' => $username,
-                        'role' => $acc['role'],
-                        'team_id' => $acc['team_id'],
-                        'team_name' => $acc['team_name']
-                    ]
-                ]);
-            } else {
-                sendJsonResponse([
-                    'status' => 'error',
-                    'message' => 'Unable to sign in. Check your credentials and database configuration.'
-                ], 401);
-            }
+            sendJsonResponse(['status' => 'error', 'message' => 'Database unavailable. Please try again later.'], 503);
         }
         break;
 

@@ -3,8 +3,25 @@ node_modules/
 frontend/node_modules/
 
 # Local Environment & Secrets
-.env.local
-.env.*.local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.local.php
+
+# Private database exports, backups and challenge binaries
+*.sql
+*.sql.gz
+*.dump
+*.sqlite*
+*.db
+*.bak
+*.exe
+backups/
+uploads/
 
 # Logs
 npm-debug.log*

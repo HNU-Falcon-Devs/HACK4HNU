@@ -45,7 +45,7 @@ switch ($action) {
 
                 $membersStmt = $pdo->prepare("
                     SELECT id, username, role, created_at, 
-                           COALESCE(plain_password, 'Participant123!') AS plain_password,
+                           plain_password,
                            suspended_until, suspension_reason
                     FROM users
                     WHERE team_id = ?
@@ -88,7 +88,7 @@ switch ($action) {
 
             // Fetch admins
             $adminsStmt = $pdo->query("
-                SELECT id, username, role, created_at, COALESCE(plain_password, 'Admin@HNU2026!') AS plain_password
+                SELECT id, username, role, created_at, plain_password
                 FROM users
                 WHERE role = 'admin'
                 ORDER BY id ASC
@@ -101,73 +101,7 @@ switch ($action) {
                 'admins' => $admins,
             ]);
         } else {
-            // Demo fallback with session-persisted suspensions
-            $nowTs = time();
-            $demoTeams = [
-                [
-                    'team_id'   => 1,
-                    'team_name' => 'Team Alpha',
-                    'members'   => [
-                        ['id' => 2, 'username' => 'cyberspartan',  'role' => 'participant', 'created_at' => '2026-11-01', 'plain_password' => 'Participant123!'],
-                        ['id' => 3, 'username' => 'alpha_hunter',  'role' => 'participant', 'created_at' => '2026-11-01', 'plain_password' => 'Participant123!'],
-                        ['id' => 4, 'username' => 'alpha_sentry',  'role' => 'participant', 'created_at' => '2026-11-01', 'plain_password' => 'Participant123!'],
-                        ['id' => 5, 'username' => 'alpha_vanguard','role' => 'participant', 'created_at' => '2026-11-01', 'plain_password' => 'Participant123!'],
-                    ],
-                ],
-                [
-                    'team_id'   => 2,
-                    'team_name' => 'Team Bravo',
-                    'members'   => [
-                        ['id' => 6, 'username' => 'bravo_falcon', 'role' => 'participant', 'created_at' => '2026-11-01', 'plain_password' => 'Participant123!'],
-                        ['id' => 7, 'username' => 'bravo_shadow', 'role' => 'participant', 'created_at' => '2026-11-01', 'plain_password' => 'Participant123!'],
-                        ['id' => 8, 'username' => 'bravo_cipher', 'role' => 'participant', 'created_at' => '2026-11-01', 'plain_password' => 'Participant123!'],
-                        ['id' => 9, 'username' => 'bravo_specter','role' => 'participant', 'created_at' => '2026-11-01', 'plain_password' => 'Participant123!'],
-                    ],
-                ],
-            ];
-
-            // Filter out deleted demo teams / users
-            $deletedTeams = $_SESSION['demo_deleted_teams'] ?? [];
-            $deletedUsers = $_SESSION['demo_deleted_users'] ?? [];
-
-            $finalTeams = [];
-            foreach ($demoTeams as $t) {
-                if (in_array($t['team_id'], $deletedTeams)) continue;
-                $tSusp = $_SESSION['demo_suspensions']['teams'][$t['team_id']] ?? null;
-                $isTSusp = ($tSusp && $tSusp['until'] > $nowTs);
-                $tRem = $isTSusp ? ($tSusp['until'] - $nowTs) : 0;
-
-                $filteredMembers = [];
-                foreach ($t['members'] as $m) {
-                    if (in_array($m['id'], $deletedUsers)) continue;
-                    $mSusp = $_SESSION['demo_suspensions']['users'][$m['id']] ?? null;
-                    $isMSusp = ($mSusp && $mSusp['until'] > $nowTs) || $isTSusp;
-                    $mRem = $isMSusp ? max($mSusp ? ($mSusp['until'] - $nowTs) : 0, $tRem) : 0;
-
-                    $filteredMembers[] = array_merge($m, [
-                        'is_suspended' => $isMSusp,
-                        'suspension_remaining' => $mRem,
-                        'suspension_reason' => $mSusp['reason'] ?? ($tSusp['reason'] ?? "You're suspended for 30mins.... you're doing something not in the rules")
-                    ]);
-                }
-
-                $finalTeams[] = [
-                    'team_id' => $t['team_id'],
-                    'team_name' => $t['team_name'],
-                    'is_suspended' => $isTSusp,
-                    'suspension_remaining' => $tRem,
-                    'suspension_reason' => $tSusp['reason'] ?? null,
-                    'members' => $filteredMembers
-                ];
-            }
-
-            sendJsonResponse([
-                'status' => 'success',
-                'teams'  => $finalTeams,
-                'admins' => [
-                    ['id' => 1, 'username' => 'admin', 'role' => 'admin', 'created_at' => '2026-11-01', 'plain_password' => 'Admin@HNU2026!'],
-                ],
-            ]);
+            sendJsonResponse(['status' => 'error', 'message' => 'Database unavailable. Please try again later.'], 503);
         }
         break;
 

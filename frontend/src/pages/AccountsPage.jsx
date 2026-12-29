@@ -38,30 +38,9 @@ export default function AccountsPage() {
       setTeams(res.teams);
       setAdmins(res.admins || []);
     } else {
-      // Demo fallback with stored default passwords
-      setTeams([
-        {
-          team_name: 'Team Alpha', team_id: 1,
-          members: [
-            { id: 2, username: 'cyberspartan', role: 'participant', created_at: '2026-11-01', plain_password: 'Participant123!' },
-            { id: 3, username: 'alpha_hunter', role: 'participant', created_at: '2026-11-01', plain_password: 'Participant123!' },
-            { id: 4, username: 'alpha_sentry', role: 'participant', created_at: '2026-11-01', plain_password: 'Participant123!' },
-            { id: 5, username: 'alpha_vanguard', role: 'participant', created_at: '2026-11-01', plain_password: 'Participant123!' },
-          ]
-        },
-        {
-          team_name: 'Team Bravo', team_id: 2,
-          members: [
-            { id: 6, username: 'bravo_falcon', role: 'participant', created_at: '2026-11-01', plain_password: 'Participant123!' },
-            { id: 7, username: 'bravo_shadow', role: 'participant', created_at: '2026-11-01', plain_password: 'Participant123!' },
-            { id: 8, username: 'bravo_cipher', role: 'participant', created_at: '2026-11-01', plain_password: 'Participant123!' },
-            { id: 9, username: 'bravo_specter', role: 'participant', created_at: '2026-11-01', plain_password: 'Participant123!' },
-          ]
-        }
-      ]);
-      setAdmins([
-        { id: 1, username: 'admin', role: 'admin', created_at: '2026-11-01', plain_password: 'Admin@HNU2026!' }
-      ]);
+      setTeams([]);
+      setAdmins([]);
+      setMessage({ type: 'error', text: res.message || 'Unable to load accounts.' });
     }
     setLoading(false);
   };
@@ -365,7 +344,7 @@ export default function AccountsPage() {
                           <td className="px-5 py-3 whitespace-nowrap">
                             <div className="flex items-center space-x-2">
                               <span className="font-mono text-xs select-all text-slate-300 min-w-[90px]">
-                                {isRevealed ? (m.plain_password || 'Participant123!') : '••••••••••••'}
+                                {isRevealed ? (m.plain_password || 'Unavailable') : '••••••••••••'}
                               </span>
                               <button
                                 type="button"
@@ -473,7 +452,7 @@ export default function AccountsPage() {
                             <td className="px-5 py-3 whitespace-nowrap">
                               <div className="flex items-center space-x-2">
                                 <span className="font-mono text-xs select-all text-slate-300 min-w-[90px]">
-                                  {isRevealed ? (adm.plain_password || 'Admin@HNU2026!') : '••••••••••••'}
+                                  {isRevealed ? (adm.plain_password || 'Unavailable') : '••••••••••••'}
                                 </span>
                                 <button
                                   type="button"
