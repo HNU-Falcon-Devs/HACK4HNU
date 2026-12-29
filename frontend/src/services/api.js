@@ -67,7 +67,7 @@ export const api = {
   saveHint: (challengeId, hint) =>
     request(`/hints.php?action=${hint.id ? 'update' : 'create'}`, {
       method: 'POST',
-      body: JSON.stringify({ challenge_id: challengeId, hint_id: hint.id, content: hint.content, cost: hint.cost })
+      body: JSON.stringify({ challenge_id: challengeId, hint_id: hint.id, content: hint.content })
     }),
 
   deleteHint: (challengeId, hintId) =>
@@ -76,10 +76,10 @@ export const api = {
       body: JSON.stringify({ challenge_id: challengeId, hint_id: hintId })
     }),
 
-  unlockHint: (challengeId, hint, confirmed) =>
+  revealHint: (challengeId, hintId) =>
     request('/hints.php?action=unlock', {
       method: 'POST',
-      body: JSON.stringify({ challenge_id: challengeId, hint_id: hint.id, expected_cost: hint.cost, confirmed })
+      body: JSON.stringify({ challenge_id: challengeId, hint_id: hintId })
     }),
 
   updateChallenge: (payload) =>

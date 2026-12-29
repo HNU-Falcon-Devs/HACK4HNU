@@ -94,8 +94,9 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, dbConn
           const newlyPublished = res.announcements.filter(
             announcement => !seenAnnouncementIds.current.has(announcement.id)
           );
-          if (newlyPublished.length) {
+          if (newlyPublished.length || announcementIds.length !== seenAnnouncementIds.current.size) {
             window.dispatchEvent(new CustomEvent('hnu:announcements', { detail: res.announcements }));
+            seenAnnouncementIds.current = new Set(announcementIds);
           }
           if (!isAdmin && newlyPublished.length > 0) {
             const announcement = newlyPublished[0];
@@ -106,7 +107,6 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, dbConn
               setNewAnnouncement(null);
             }, 10000);
           }
-          newlyPublished.forEach(announcement => seenAnnouncementIds.current.add(announcement.id));
         }
 
         const readIds = JSON.parse(localStorage.getItem('hnu_read_announcements') || '[]');

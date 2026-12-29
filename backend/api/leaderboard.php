@@ -11,7 +11,6 @@
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../middleware/auth.php';
-require_once __DIR__ . '/../includes/challenge_hints.php';
 
 setupCorsHeaders();
 ensureSessionStarted();
@@ -110,7 +109,6 @@ if ($action === 'solves') {
 }
 
 if ($dbConnected && $pdo) {
-    ensureHintStorage($pdo);
     if (!$isAdmin) {
         // Participant View: strictly isolate to their team
         $teamId = $currentUser['team_id'] ?? null;
@@ -164,7 +162,6 @@ if ($dbConnected && $pdo) {
             foreach ($solvedChallenges as $sc) {
                 $teamPoints += (int)$sc['points'];
             }
-            $hintSpend = teamHintSpend($pdo, $teamId);
 
             // Team Flag Accuracy & Submission Volume Timeline (Strictly accurate for this team)
             $stmtSF = $pdo->prepare("
@@ -272,8 +269,7 @@ if ($dbConnected && $pdo) {
                 'team' => [
                     'team_id' => (int)$teamId,
                     'team_name' => $teamName,
-                    'total_points' => $teamPoints - $hintSpend,
-                    'hint_spend' => $hintSpend,
+                    'total_points' => $teamPoints,
                     'challenges_solved' => count($solvedChallenges),
                     'members' => array_map(function($m) {
                         return [
@@ -347,14 +343,12 @@ if ($dbConnected && $pdo) {
             SELECT 
                 COALESCE(u.team_id, 0) as team_id,
                 COALESCE(u.team_name, 'Independent Participants') as team_name,
-                COALESCE(SUM(s.points), 0) - COALESCE(MAX(h.spent), 0) as total_points,
-                COALESCE(MAX(h.spent), 0) as hint_spend,
+                COALESCE(SUM(s.points), 0) as total_points,
                 COUNT(DISTINCT s.id) as challenges_solved,
                 COUNT(DISTINCT u.id) as member_count,
                 MAX(s.solved_at) as last_activity
             FROM users u
             LEFT JOIN solves s ON u.id = s.user_id
-            LEFT JOIN (SELECT team_id, SUM(cost) AS spent FROM hint_unlocks GROUP BY team_id) h ON h.team_id = u.team_id
             WHERE u.role = 'participant' AND u.is_active = 1
             GROUP BY u.team_id, u.team_name
             ORDER BY total_points DESC, last_activity ASC
@@ -374,7 +368,6 @@ if ($dbConnected && $pdo) {
                 'team_id' => $tid,
                 'team_name' => $tname,
                 'total_points' => (int)$t['total_points'],
-                'hint_spend' => (int)$t['hint_spend'],
                 'challenges_solved' => (int)$t['challenges_solved'],
                 'member_count' => count($teamMembers) > 0 ? count($teamMembers) : (int)$t['member_count'],
                 'members' => $teamMembers,

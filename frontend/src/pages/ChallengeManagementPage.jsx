@@ -159,7 +159,7 @@ export default function ChallengeManagementPage() {
   };
 
   const handleDeleteChallenge = async (id, title) => {
-    if (!confirm(`Delete challenge "${title}"? Its hints will be removed and hint costs refunded. This cannot be undone.`)) return;
+    if (!confirm(`Delete challenge "${title}" and its hints? This cannot be undone.`)) return;
     const res = await api.deleteChallenge(id);
     if (res.status === 'success') {
       loadChallenges();
