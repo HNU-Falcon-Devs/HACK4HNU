@@ -217,18 +217,12 @@ switch ($action) {
             }
 
             $newHash = password_hash($newPassword, PASSWORD_BCRYPT);
-            try {
-                $upd = $pdo->prepare("UPDATE users SET password_hash = ?, plain_password = ? WHERE id = ?");
-                $upd->execute([$newHash, $newPassword, $userId]);
-            } catch (Exception $e) {
-                $upd = $pdo->prepare("UPDATE users SET password_hash = ? WHERE id = ?");
-                $upd->execute([$newHash, $userId]);
-            }
+            $upd = $pdo->prepare("UPDATE users SET password_hash = ? WHERE id = ?");
+            $upd->execute([$newHash, $userId]);
 
             sendJsonResponse(['status' => 'success', 'message' => 'Password updated successfully.']);
         } else {
-            $_SESSION['demo_password_overrides'][$username] = $newPassword;
-            sendJsonResponse(['status' => 'success', 'message' => 'Password updated for current session.']);
+            sendJsonResponse(['status' => 'error', 'message' => 'Database unavailable.'], 503);
         }
         break;
 

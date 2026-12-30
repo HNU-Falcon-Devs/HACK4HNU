@@ -11,9 +11,6 @@ export default function AccountsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState(null);
 
-  // Hidden/revealed passwords on page: map of { [userId]: boolean }
-  const [revealedPasswords, setRevealedPasswords] = useState({});
-
   // Create team form
   const [teamName, setTeamName] = useState('');
   const [members, setMembers] = useState([
@@ -43,13 +40,6 @@ export default function AccountsPage() {
       setMessage({ type: 'error', text: res.message || 'Unable to load accounts.' });
     }
     setLoading(false);
-  };
-
-  const toggleRevealPassword = (userId) => {
-    setRevealedPasswords(prev => ({
-      ...prev,
-      [userId]: !prev[userId]
-    }));
   };
 
   const handleCreateTeam = async (e) => {
@@ -328,7 +318,6 @@ export default function AccountsPage() {
                     <tr>
                       <th className="px-5 py-2.5">#</th>
                       <th className="px-5 py-2.5">Username</th>
-                      <th className="px-5 py-2.5">Password</th>
                       <th className="px-5 py-2.5">Role / Status</th>
                       <th className="px-5 py-2.5">Created</th>
                       <th className="px-5 py-2.5 text-right">Actions</th>
@@ -336,26 +325,10 @@ export default function AccountsPage() {
                   </thead>
                   <tbody className="divide-y divide-[#344054]/60">
                     {(team.members || []).map((m, mi) => {
-                      const isRevealed = !!revealedPasswords[m.id];
                       return (
                         <tr key={m.id || mi} className="hover:bg-[#1c2330] transition-colors">
                           <td className="px-5 py-3 text-slate-400 font-bold">{mi + 1}</td>
                           <td className="px-5 py-3 font-bold text-slate-100">{m.username}</td>
-                          <td className="px-5 py-3 whitespace-nowrap">
-                            <div className="flex items-center space-x-2">
-                              <span className="font-mono text-xs select-all text-slate-300 min-w-[90px]">
-                                {isRevealed ? (m.plain_password || 'Unavailable') : '••••••••••••'}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => toggleRevealPassword(m.id)}
-                                className="text-slate-400 hover:text-[#10b981] p-1 rounded transition-colors"
-                                title={isRevealed ? 'Hide password' : 'View password'}
-                              >
-                                {isRevealed ? <EyeOff className="w-3.5 h-3.5 text-[#10b981]" /> : <Eye className="w-3.5 h-3.5" />}
-                              </button>
-                            </div>
-                          </td>
                           <td className="px-5 py-3 whitespace-nowrap">
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/50 border border-emerald-200 text-[#10b981] mr-1.5">
                               {m.role || 'participant'}
@@ -436,7 +409,6 @@ export default function AccountsPage() {
                       <tr>
                         <th className="px-5 py-2.5">#</th>
                         <th className="px-5 py-2.5">Username</th>
-                        <th className="px-5 py-2.5">Password</th>
                         <th className="px-5 py-2.5">Role</th>
                         <th className="px-5 py-2.5">Created</th>
                         <th className="px-5 py-2.5 text-right">Actions</th>
@@ -444,26 +416,10 @@ export default function AccountsPage() {
                     </thead>
                     <tbody className="divide-y divide-[#344054]/60">
                       {admins.map((adm, ai) => {
-                        const isRevealed = !!revealedPasswords[adm.id];
                         return (
                           <tr key={adm.id || ai} className="hover:bg-[#1c2330] transition-colors">
                             <td className="px-5 py-3 text-slate-400 font-bold">{ai + 1}</td>
                             <td className="px-5 py-3 font-bold text-[#10b981]">{adm.username}</td>
-                            <td className="px-5 py-3 whitespace-nowrap">
-                              <div className="flex items-center space-x-2">
-                                <span className="font-mono text-xs select-all text-slate-300 min-w-[90px]">
-                                  {isRevealed ? (adm.plain_password || 'Unavailable') : '••••••••••••'}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => toggleRevealPassword(adm.id)}
-                                  className="text-slate-400 hover:text-[#10b981] p-1 rounded transition-colors"
-                                  title={isRevealed ? 'Hide password' : 'View password'}
-                                >
-                                  {isRevealed ? <EyeOff className="w-3.5 h-3.5 text-[#10b981]" /> : <Eye className="w-3.5 h-3.5" />}
-                                </button>
-                              </div>
-                            </td>
                             <td className="px-5 py-3">
                               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 border border-amber-300 text-amber-300 uppercase">
                                 Administrator
@@ -580,7 +536,7 @@ export default function AccountsPage() {
                   })}
                 </div>
                 <p className="text-[10px] text-slate-400 mt-2">
-                  Tip: A team can compete with 3 or 4 participants. Passwords are saved and can be viewed anytime by administrators in the accounts table.
+                  Teams can have 3 or 4 participants. Share passwords privately before saving. You cannot view them later.
                 </p>
               </div>
 

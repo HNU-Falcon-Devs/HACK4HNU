@@ -99,6 +99,7 @@ The **HNU CTF Platform** is a self-hosted web application for cybersecurity comp
 ~~~text
 HACK4HNU/
 |-- database_schema.sql      Empty MySQL tables for a new installation
+|-- scripts/setup-database.php  Local app account and password migration
 |-- scripts/create-admin.php First administrator setup (CLI only)
 |-- backend/
 |   |-- api/             PHP endpoints for the web interface
@@ -149,16 +150,9 @@ cd HACK4HNU
 
 ### Step 2. Configure MySQL
 
-Start MySQL in Laragon. Connect with HeidiSQL and check that these settings match `backend/config/database.php`.
+Start MySQL in Laragon and connect through HeidiSQL at `127.0.0.1:3307`. Use the same Windows profile for setup and for running PHP.
 
-| Setting | Local value |
-| --- | --- |
-| DB_HOST | `127.0.0.1` |
-| DB_PORT | `3307` |
-| DB_NAME | `hnu_ctf` |
-| DB_USER and DB_PASS | Your local MySQL credentials |
-
-**Existing installation?** Keep your database and accounts. Skip the import and first-admin steps and continue with step 4.
+**Upgrading an existing installation?** Stop the web app and make a private backup first. Skip the import and run **Configure the application account** below once. It removes the old plaintext password column and keeps existing login hashes. Then skip first-admin creation and go to step 4. If you already completed the migration, keep your private configuration and go straight to step 4.
 
 For a fresh installation, open a HeidiSQL query tab and run the following statement. If the database already exists, stop and check which installation it belongs to.
 
@@ -168,7 +162,21 @@ CREATE DATABASE hnu_ctf CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 Refresh the database list and select `hnu_ctf`. Use **File → Load SQL file** to open [database_schema.sql](database_schema.sql) from the repository root. Run the entire file with **F9**. Run `SHOW TABLES;` to confirm that all 14 tables exist. The schema contains no accounts, passwords, event content, or submissions. Keep database exports and local credentials out of Git.
 
-For XAMPP, start MySQL from the control panel and match the configured port in PHP. Run only one database server per port.
+#### Configure the application account
+
+From the repository root, use a MySQL administrator with permission to create users and grant database access. Replace `root` and `3307` as needed. For a password-protected MySQL administrator, run this in PowerShell. The prompt hides your password and keeps it out of command history.
+
+```powershell
+$credential = Get-Credential -UserName root -Message "Local MySQL administrator"
+$credential.GetNetworkCredential().Password | php scripts/setup-database.php $credential.UserName 3307 --password-stdin
+Remove-Variable credential
+```
+
+If your local Laragon administrator has no password, run `php scripts/setup-database.php root 3307` instead. The administrator is only used during setup. The application uses a separate, randomly generated MySQL account limited to reading and writing data in `hnu_ctf`.
+
+The script writes private settings to `%USERPROFILE%\.hack4hnu\database.json` on Windows and refuses to overwrite an existing file. Keep it outside the project and out of Git. For another installation, set `HNU_CONFIG_FILE` to a different absolute private path in both the setup and server terminals.
+
+After upgrading, change passwords that were previously stored in plaintext or reused from older releases. Existing Git history still contains retired demo credentials. Never reuse them.
 
 ### Step 3. Create the first administrator
 
@@ -220,7 +228,14 @@ Open [the development UI](http://127.0.0.1:5173). Vite forwards `/backend` reque
 | Development UI on the host | http://127.0.0.1:5173 |
 | Trusted LAN test | `http://<HOST_IP>:5173` |
 
-For a shared development test on a private LAN, use `npm run dev` without the loopback override. Run `ipconfig` to find the host's LAN IPv4 address. Keep PHP and MySQL local. The Vite proxy handles API requests. Use the development servers only for local testing.
+By default PHP accepts browser origins on `localhost` or `127.0.0.1` at ports 5173 and 8000. For a trusted LAN test, find the host IPv4 address with `ipconfig`. In the PHP terminal, replace the example address below with yours **before** starting PHP.
+
+```cmd
+set "HNU_ALLOWED_ORIGINS=http://192.168.1.20:5173"
+php -S 127.0.0.1:8000 router.php
+```
+
+Run `npm run dev` in `frontend` without the loopback override. Use the exact browser origin, including scheme and port, with no trailing slash. Separate multiple origins with commas. Keep PHP and MySQL on loopback. The Vite proxy handles API requests. Use these development servers only for local testing.
 
 ---
 

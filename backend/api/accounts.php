@@ -45,7 +45,6 @@ switch ($action) {
 
                 $membersStmt = $pdo->prepare("
                     SELECT id, username, role, created_at, 
-                           plain_password,
                            suspended_until, suspension_reason
                     FROM users
                     WHERE team_id = ?
@@ -69,7 +68,6 @@ switch ($action) {
                         'username' => $m['username'],
                         'role' => $m['role'],
                         'created_at' => $m['created_at'],
-                        'plain_password' => $m['plain_password'],
                         'is_suspended' => $mSuspended,
                         'suspension_remaining' => $mRemaining,
                         'suspension_reason' => $m['suspension_reason'] ?: ($team['suspension_reason'] ?: "You're suspended for 30mins.... you're doing something not in the rules")
@@ -88,7 +86,7 @@ switch ($action) {
 
             // Fetch admins
             $adminsStmt = $pdo->query("
-                SELECT id, username, role, created_at, plain_password
+                SELECT id, username, role, created_at
                 FROM users
                 WHERE role = 'admin'
                 ORDER BY id ASC
@@ -142,17 +140,10 @@ switch ($action) {
                 }
 
                 $hash = password_hash($password, PASSWORD_BCRYPT);
-                try {
-                    $pdo->prepare("
-                        INSERT INTO users (username, password_hash, plain_password, role, team_id, team_name, created_at)
-                        VALUES (?, ?, ?, 'participant', ?, ?, NOW())
-                    ")->execute([$username, $hash, $password, $teamId, $teamName]);
-                } catch (Exception $insEx) {
-                    $pdo->prepare("
-                        INSERT INTO users (username, password_hash, role, team_id, team_name, created_at)
-                        VALUES (?, ?, 'participant', ?, ?, NOW())
-                    ")->execute([$username, $hash, $teamId, $teamName]);
-                }
+                $pdo->prepare("
+                    INSERT INTO users (username, password_hash, role, team_id, team_name, created_at)
+                    VALUES (?, ?, 'participant', ?, ?, NOW())
+                ")->execute([$username, $hash, $teamId, $teamName]);
                 $created[] = $username;
             }
 
@@ -394,17 +385,10 @@ switch ($action) {
             }
 
             $hash = password_hash($password, PASSWORD_BCRYPT);
-            try {
-                $pdo->prepare("
-                    INSERT INTO users (username, password_hash, plain_password, role, created_at)
-                    VALUES (?, ?, ?, ?, NOW())
-                ")->execute([$username, $hash, $password, $role]);
-            } catch (Exception $insEx) {
-                $pdo->prepare("
-                    INSERT INTO users (username, password_hash, role, created_at)
-                    VALUES (?, ?, ?, NOW())
-                ")->execute([$username, $hash, $role]);
-            }
+            $pdo->prepare("
+                INSERT INTO users (username, password_hash, role, created_at)
+                VALUES (?, ?, ?, NOW())
+            ")->execute([$username, $hash, $role]);
 
             sendJsonResponse(['status' => 'success', 'message' => "Account \"$username\" ($role) created."]);
         } else {

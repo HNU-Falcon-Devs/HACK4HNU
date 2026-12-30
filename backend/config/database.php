@@ -1,16 +1,6 @@
 <?php
-/**
- * HNU CTF - Database Configuration
- * Editable placeholders for MySQL connection settings.
- * DO NOT modify database schema directly from this file.
- */
-
-// Editable MySQL Database Connection Parameters
-define('DB_HOST', '127.0.0.1');
-define('DB_PORT', '3307');
-define('DB_NAME', 'hnu_ctf');
-define('DB_USER', 'root');
-define('DB_PASS', '');
+require_once __DIR__ . '/cors.php';
+require_once __DIR__ . '/connection.php';
 define('DB_CHARSET', 'utf8mb4');
 
 // Default brute force detection thresholds (used if settings table is unavailable)
@@ -37,8 +27,11 @@ function getDatabaseConnection() {
     }
 
     $connectionAttempted = true;
+    if (DB_PASS === '' || strtolower(DB_USER) === 'root') {
+        error_log('Run scripts/setup-database.php to configure the application database account.');
+        return null;
+    }
 
-    $hostsToTry = array_unique([DB_HOST, '127.0.0.1', 'localhost']);
 
     $options = [
         PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
@@ -46,18 +39,14 @@ function getDatabaseConnection() {
         PDO::ATTR_EMULATE_PREPARES   => false,
     ];
 
-    foreach ($hostsToTry as $host) {
-        try {
-            $dsn = "mysql:host=" . $host . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;
-            $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
-            return $pdo;
-        } catch (PDOException $e) {
-            // Try the next host alias on the configured port.
-        }
+    try {
+        $dsn = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;
+        $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+        return $pdo;
+    } catch (PDOException $e) {
+        error_log("HNU CTF Database Connection Error: Unable to connect on " . DB_HOST . ":" . DB_PORT);
+        return null;
     }
-
-    error_log("HNU CTF Database Connection Error: Unable to connect on " . DB_HOST . ":" . DB_PORT);
-    return null;
 }
 
 /**
@@ -119,20 +108,3 @@ function sendJsonResponse($data, $statusCode = 200) {
     echo json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit;
 }
-
-/**
- * Handle CORS headers for development/production.
- */
-function setupCorsHeaders() {
-    $origin = $_SERVER['HTTP_ORIGIN'] ?? '*';
-    header("Access-Control-Allow-Origin: $origin");
-    header("Access-Control-Allow-Credentials: true");
-    header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
-    header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
-
-    if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-        http_response_code(200);
-        exit;
-    }
-}
-
