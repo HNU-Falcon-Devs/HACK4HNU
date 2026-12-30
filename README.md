@@ -40,6 +40,7 @@
 - [Running the Platform (Windows CMD)](#running-the-platform-windows-cmd)
 - [User Roles & Permissions](#user-roles--permissions)
 - [Troubleshooting](#troubleshooting)
+- [Contributors](#contributors)
 - [Developers](#developers)
 
 ---
@@ -299,6 +300,12 @@ Check that both machines use the same private network. Confirm the host IPv4 add
 | PHP command unavailable | Check the PHP version selected in Laragon, reopen Laragon Terminal, and run `php -v`. |
 
 ---
+
+## Contributors
+
+<a href="https://github.com/HNU-Falcon-Devs/HACK4HNU/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=HNU-Falcon-Devs/HACK4HNU" alt="View Hack4HNU contributors on GitHub" />
+</a>
 
 ### Developers
 
