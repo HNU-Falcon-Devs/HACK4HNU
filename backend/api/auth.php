@@ -9,6 +9,7 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../middleware/rate_limit.php';
 require_once __DIR__ . '/../includes/audit_logger.php';
 
+require_once __DIR__ . '/../includes/assigned_password.php';
 setupCorsHeaders();
 ensureSessionStarted();
 
@@ -39,11 +40,11 @@ switch ($action) {
         $ip = getClientIP();
 
         if ($dbConnected && $pdo) {
-            $stmt = $pdo->prepare("SELECT id, username, password_hash, role, team_id, team_name, is_active FROM users WHERE username = ? LIMIT 1");
+            $stmt = $pdo->prepare("SELECT id, username, password_hash, assigned_secret, role, team_id, team_name, is_active FROM users WHERE username = ? LIMIT 1");
             $stmt->execute([$username]);
             $user = $stmt->fetch();
 
-            if ($user && password_verify($password, $user['password_hash'])) {
+            if ($user && checkAccountPassword($user, $password)) {
                 if (!$user['is_active']) {
                     sendJsonResponse(['status' => 'error', 'message' => 'Account is deactivated. Contact the administrator.'], 403);
                 }
@@ -209,15 +210,15 @@ switch ($action) {
         $dbConnected = isDatabaseConnected();
 
         if ($dbConnected && $pdo) {
-            $stmt = $pdo->prepare("SELECT password_hash FROM users WHERE id = ? LIMIT 1");
+            $stmt = $pdo->prepare("SELECT username, role, password_hash, assigned_secret FROM users WHERE id = ? LIMIT 1");
             $stmt->execute([$userId]);
             $row = $stmt->fetch();
-            if (!$row || !password_verify($currentPassword, $row['password_hash'])) {
+            if (!$row || !checkAccountPassword($row, $currentPassword)) {
                 sendJsonResponse(['status' => 'error', 'message' => 'Current password is incorrect.'], 401);
             }
 
             $newHash = password_hash($newPassword, PASSWORD_BCRYPT);
-            $upd = $pdo->prepare("UPDATE users SET password_hash = ? WHERE id = ?");
+            $upd = $pdo->prepare("UPDATE users SET password_hash = ?, assigned_secret = NULL WHERE id = ?");
             $upd->execute([$newHash, $userId]);
 
             sendJsonResponse(['status' => 'success', 'message' => 'Password updated successfully.']);

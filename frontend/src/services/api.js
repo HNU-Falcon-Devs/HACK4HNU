@@ -291,6 +291,10 @@ export const api = {
   // Account Management
   getAccounts: () => request('/accounts.php?action=list'),
 
+  showAssigned: id => request('/accounts.php?action=show_assigned', {
+    method: 'POST', body: JSON.stringify({ id })
+  }),
+
   createTeam: (payload) =>
     request('/accounts.php?action=create_team', {
       method: 'POST',

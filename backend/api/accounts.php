@@ -17,7 +17,8 @@ $action = $_GET['action'] ?? 'list';
 $dbConnected = isDatabaseConnected();
 $pdo = getDatabaseConnection();
 
-requireAdmin();
+$admin = requireAdmin();
+require_once __DIR__ . '/../includes/assigned_password.php';
 
 // Initialize demo suspension session array if needed
 if (!isset($_SESSION['demo_suspensions'])) {
@@ -28,6 +29,22 @@ if (!isset($_SESSION['demo_suspensions'])) {
 }
 
 switch ($action) {
+    case 'show_assigned':
+        header('Cache-Control: no-store');
+        if (!$dbConnected || $_SERVER['REQUEST_METHOD'] !== 'POST' ||
+            !str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) {
+            sendJsonResponse(['status'=>'error', 'message'=>'Request unavailable.'], 403);
+        }
+        $input = json_decode(file_get_contents('php://input'), true);
+        $stmt = $pdo->prepare("SELECT username, assigned_secret FROM users
+            WHERE id = ? AND role = 'participant' AND EXISTS
+            (SELECT 1 FROM users a WHERE a.id = ? AND a.role = 'admin' AND a.is_active = 1)");
+        $stmt->execute([(int)($input['id'] ?? 0), $admin['id']]);
+        $row = $stmt->fetch();
+        $value = $row ? openAssigned($row['assigned_secret'], $row['username']) : null;
+        if ($value === null) sendJsonResponse(['status'=>'error', 'message'=>'Password unavailable.'], 404);
+        sendJsonResponse(['status'=>'success', 'password'=>$value]);
+        break;
 
     // ── List all teams and their members ────────────────────────────────────
     case 'list':
@@ -45,7 +62,7 @@ switch ($action) {
 
                 $membersStmt = $pdo->prepare("
                     SELECT id, username, role, created_at, 
-                           suspended_until, suspension_reason
+                           assigned_secret IS NOT NULL AS can_show, suspended_until, suspension_reason
                     FROM users
                     WHERE team_id = ?
                     ORDER BY id ASC
@@ -66,6 +83,7 @@ switch ($action) {
                     $formattedMembers[] = [
                         'id' => (int)$m['id'],
                         'username' => $m['username'],
+                    'can_show' => (bool)$m['can_show'],
                         'role' => $m['role'],
                         'created_at' => $m['created_at'],
                         'is_suspended' => $mSuspended,
@@ -139,11 +157,10 @@ switch ($action) {
                     continue;
                 }
 
-                $hash = password_hash($password, PASSWORD_BCRYPT);
                 $pdo->prepare("
-                    INSERT INTO users (username, password_hash, role, team_id, team_name, created_at)
-                    VALUES (?, ?, 'participant', ?, ?, NOW())
-                ")->execute([$username, $hash, $teamId, $teamName]);
+                    INSERT INTO users (username, password_hash, assigned_secret, role, team_id, team_name, created_at)
+                    VALUES (?, ?, ?, 'participant', ?, ?, NOW())
+                ")->execute([$username, null, sealAssigned($password, $username), $teamId, $teamName]);
                 $created[] = $username;
             }
 
@@ -384,11 +401,11 @@ switch ($action) {
                 sendJsonResponse(['status' => 'error', 'message' => "Username \"$username\" already exists"], 409);
             }
 
-            $hash = password_hash($password, PASSWORD_BCRYPT);
+            $hash = $role === 'admin' ? password_hash($password, PASSWORD_BCRYPT) : null;
             $pdo->prepare("
-                INSERT INTO users (username, password_hash, role, created_at)
-                VALUES (?, ?, ?, NOW())
-            ")->execute([$username, $hash, $role]);
+                INSERT INTO users (username, password_hash, assigned_secret, role, created_at)
+                VALUES (?, ?, ?, ?, NOW())
+            ")->execute([$username, $hash, $role === 'participant' ? sealAssigned($password, $username) : null, $role]);
 
             sendJsonResponse(['status' => 'success', 'message' => "Account \"$username\" ($role) created."]);
         } else {

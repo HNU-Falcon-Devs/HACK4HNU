@@ -2,7 +2,67 @@ import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { api } from '../services/api';
 
+function AssignedPassword({ member }) {
+  const [value, setValue] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    if (!value) return;
+    const hide = () => setValue('');
+    const timer = setTimeout(hide, 15000);
+    window.addEventListener('blur', hide);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('blur', hide);
+    };
+  }, [value]);
+  if (!member.can_show) return <span className="text-slate-400">Unavailable</span>;
+  const toggle = async () => {
+    if (value) return setValue('');
+    setBusy(true);
+    const res = await api.showAssigned(member.id);
+    setBusy(false);
+    setError(res.status !== 'success');
+    if (res.status === 'success' && !document.hidden) setValue(res.password);
+  };
+  const label = (value ? 'Hide' : 'Show') + ' password for ' + member.username;
+  return (
+    <div className="flex items-center gap-2">
+      <code className="select-all whitespace-pre-wrap break-all">{value || (error ? 'Unavailable' : '••••••••')}</code>
+      <button type="button" disabled={busy} title={label} aria-label={label} aria-pressed={!!value}
+        className="p-1 text-slate-400 hover:text-emerald-400" onClick={toggle}>
+        {value ? <EyeOff size={16} /> : <Eye size={16} />}
+      </button>
+    </div>
+  );
+}
+
+function NewPassword({ username, password }) {
+  const [visible, setVisible] = useState(false);
+  const [label, setLabel] = useState('Copy');
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(password);
+      setLabel('Copied');
+    } catch {
+      setVisible(true);
+      setLabel('Select and copy manually');
+    }
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-3 py-2">
+      <strong>{username}</strong>
+      <code className="select-all break-all">{visible ? password : '••••••••••••'}</code>
+      <button className="text-emerald-400" onClick={() => setVisible(!visible)}>
+        {visible ? 'Hide' : 'Show password'}
+      </button>
+      <button className="text-emerald-400" onClick={copy}>{label}</button>
+    </div>
+  );
+}
+
 export default function AccountsPage() {
+  const [credentials, setCredentials] = useState([]);
   const [teams, setTeams] = useState([]);
   const [admins, setAdmins] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -74,7 +134,8 @@ export default function AccountsPage() {
       return;
     }
 
-    const filledMembers = members.filter(m => m.username.trim() && m.password.trim());
+    const filledMembers = members.filter(m => m.username.trim() && m.password.trim())
+      .map(m => ({ ...m, username: m.username.trim() }));
 
     setSubmitting(true);
     const res = await api.createTeam({ team_name: teamName.trim(), members: filledMembers });
@@ -82,6 +143,7 @@ export default function AccountsPage() {
 
     if (res.status === 'success') {
       setMessage({ type: 'success', text: `Team "${teamName}" created with ${filledMembers.length} participants!` });
+      setCredentials((res.created || []).map(name => filledMembers.find(m => m.username === name)).filter(Boolean));
       setTeamName('');
       setMembers([
         { username: '', password: '' },
@@ -105,6 +167,7 @@ export default function AccountsPage() {
     setSubmitting(false);
     if (res.status === 'success') {
       setMessage({ type: 'success', text: `Admin account "${adminUsername}" created.` });
+      setCredentials([{ username: adminUsername.trim(), password: adminPassword }]);
       setAdminUsername('');
       setAdminPassword('');
       setShowAddAdmin(false);
@@ -244,6 +307,17 @@ export default function AccountsPage() {
         </div>
       )}
 
+      {credentials.length > 0 && (
+        <dialog ref={node => { if (node && !node.open) node.showModal(); }}
+          onClose={() => setCredentials([])}
+          className="m-auto w-full max-w-xl rounded-xl border border-slate-600 bg-[#222a38] p-6 text-sm text-slate-100 backdrop:bg-black/70">
+          <h2 className="text-lg font-bold">New account passwords</h2>
+          <p className="my-3 text-slate-300">Share privately. Only assigned participant passwords can be viewed again.</p>
+          {credentials.map(item => <NewPassword key={item.username} {...item} />)}
+          <button className="mt-4 rounded-lg bg-emerald-800 px-4 py-2" onClick={() => setCredentials([])}>Done</button>
+        </dialog>
+      )}
+
       {/* Teams & Members Section */}
       {loading ? (
         <div className="bg-[#222a38] border border-[#344054] rounded-2xl p-12 text-center text-slate-400 font-mono text-sm">
@@ -318,6 +392,7 @@ export default function AccountsPage() {
                     <tr>
                       <th className="px-5 py-2.5">#</th>
                       <th className="px-5 py-2.5">Username</th>
+                      <th className="px-5 py-2.5">Password</th>
                       <th className="px-5 py-2.5">Role / Status</th>
                       <th className="px-5 py-2.5">Created</th>
                       <th className="px-5 py-2.5 text-right">Actions</th>
@@ -329,6 +404,7 @@ export default function AccountsPage() {
                         <tr key={m.id || mi} className="hover:bg-[#1c2330] transition-colors">
                           <td className="px-5 py-3 text-slate-400 font-bold">{mi + 1}</td>
                           <td className="px-5 py-3 font-bold text-slate-100">{m.username}</td>
+                          <td className="px-5 py-3"><AssignedPassword member={m} /></td>
                           <td className="px-5 py-3 whitespace-nowrap">
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/50 border border-emerald-200 text-[#10b981] mr-1.5">
                               {m.role || 'participant'}
@@ -342,7 +418,7 @@ export default function AccountsPage() {
                           <td className="px-5 py-3 text-slate-400">{m.created_at || '—'}</td>
                           <td className="px-5 py-3 text-right">
                             <div className="flex items-center justify-end space-x-1.5">
-                              {/* Suspend / Unsuspend Participant */}
+                            {/* Suspend / Unsuspend Participant */}
                               {m.is_suspended ? (
                                 <button
                                   onClick={() => handleUnsuspendUser(m.id, m.username)}
@@ -383,6 +459,7 @@ export default function AccountsPage() {
                           <td className="px-5 py-3 text-slate-400 italic">
                             Empty slot {slotNumber === 4 ? '(4th member optional)' : ''}
                           </td>
+                          <td className="px-5 py-3 text-slate-400">—</td>
                           <td className="px-5 py-3 text-slate-400">—</td>
                           <td className="px-5 py-3 text-slate-400">—</td>
                           <td className="px-5 py-3 text-slate-400">—</td>
@@ -536,7 +613,7 @@ export default function AccountsPage() {
                   })}
                 </div>
                 <p className="text-[10px] text-slate-400 mt-2">
-                  Teams can have 3 or 4 participants. Share passwords privately before saving. You cannot view them later.
+                  Use unique event passwords. Admins can view assigned passwords until participants change them.
                 </p>
               </div>
 

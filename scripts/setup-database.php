@@ -64,6 +64,11 @@ try {
     $step = 'remove the legacy plaintext column';
     if ($legacy) $db->exec('ALTER TABLE users DROP COLUMN plain_password');
 
+    $step = 'upgrade assigned participant password storage';
+    if (!$db->query("SHOW COLUMNS FROM users LIKE 'assigned_secret'")->fetchColumn()) {
+        $db->exec("ALTER TABLE users MODIFY password_hash VARCHAR(255) NULL, ADD assigned_secret BLOB NULL");
+    }
+
     $step = 'save the private connection file';
     $json = json_encode(compact('port', 'user', 'password'), JSON_THROW_ON_ERROR);
     $handle = fopen($path, 'xb');

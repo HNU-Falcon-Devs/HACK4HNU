@@ -8,6 +8,14 @@ frontend/node_modules/
 !.env.example
 *.pem
 *.key
+*.key.*
+.hack4hnu/
+database.json
+database.json.*
+admin-recovery-*.txt
+HACK4HNU_Backups/
+*.sql.zip
+*.sql.7z
 *.p12
 *.pfx
 *.local.php

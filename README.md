@@ -152,7 +152,16 @@ cd HACK4HNU
 
 Start MySQL in Laragon and connect through HeidiSQL at `127.0.0.1:3307`. Use the same Windows profile for setup and for running PHP.
 
-**Upgrading an existing installation?** Stop the web app and make a private backup first. Skip the import and run **Configure the application account** below once. It removes the old plaintext password column and keeps existing login hashes. Then skip first-admin creation and go to step 4. If you already completed the migration, keep your private configuration and go straight to step 4.
+**Upgrading an existing installation?** Stop the web app and make a private backup first. Skip the import and first-admin creation.
+
+- If you have no private database configuration yet, run **Configure the application account** below once. It removes the legacy plaintext password column and keeps existing login hashes.
+- If you already have a private configuration, keep it. In HeidiSQL, select `hnu_ctf` as a database administrator and run `SHOW COLUMNS FROM users LIKE 'assigned_secret';`. **Only if it returns no rows**, run the following migration. Then continue with step 4.
+
+```sql
+ALTER TABLE users
+  MODIFY password_hash VARCHAR(255) NULL,
+  ADD assigned_secret BLOB NULL;
+```
 
 For a fresh installation, open a HeidiSQL query tab and run the following statement. If the database already exists, stop and check which installation it belongs to.
 
@@ -187,6 +196,18 @@ php scripts/create-admin.php event_admin
 ```
 
 Save the generated password in a password manager before closing the terminal. The command stores only a password hash and refuses to run if an administrator already exists. There is no default login.
+
+#### Participant passwords and private backups
+
+Use unique event passwords. In **Accounts**, the eye beside a participant reveals the password assigned by an administrator for 15 seconds, even after refreshing. Older accounts with only a hash show **Unavailable**. When participants change their password, the app removes the recoverable copy. Administrator passwords and participant-chosen passwords remain hashed.
+
+New staff-assigned participant passwords use AES-256-GCM encryption. Enable PHP OpenSSL and give the PHP process write access to its private configuration directory. The first assignment generates `%USERPROFILE%\.hack4hnu\database.json.assigned.key`. With a custom `HNU_CONFIG_FILE`, append `.assigned.key` to that file path.
+
+**Back up this key separately from the database.** Losing it prevents affected participants from signing in. Anyone with both the key and database can recover assigned passwords. Use HTTPS when accessing accounts over a network.
+
+- Keep a private database export and the complete `storage/` folder. The public schema contains no event data.
+- Restore the matching key next to the private database configuration before starting PHP on a replacement host. Restrict access to the server account.
+- Never commit key files, database credentials, recovery notes, uploads, or database exports.
 
 ### Step 4. Install dependencies and build the UI
 
