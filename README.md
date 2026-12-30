@@ -98,6 +98,8 @@ The **HNU CTF Platform** is a self-hosted web application for cybersecurity comp
 
 ~~~text
 HACK4HNU/
+|-- database_schema.sql      Empty MySQL tables for a new installation
+|-- scripts/create-admin.php First administrator setup (CLI only)
 |-- backend/
 |   |-- api/             PHP endpoints for the web interface
 |   |-- config/          MySQL connection settings
@@ -156,11 +158,29 @@ Start MySQL in Laragon. Connect with HeidiSQL and check that these settings matc
 | DB_NAME | `hnu_ctf` |
 | DB_USER and DB_PASS | Your local MySQL credentials |
 
-Keep existing databases intact. For a fresh installation, request the schema from Falcon Devs, create `hnu_ctf` with `utf8mb4`, and import the schema into it. The public repository does not include the schema. Keep credentials and database exports out of Git.
+**Existing installation?** Keep your database and accounts. Skip the import and first-admin steps and continue with step 4.
+
+For a fresh installation, open a HeidiSQL query tab and run the following statement. If the database already exists, stop and check which installation it belongs to.
+
+```sql
+CREATE DATABASE hnu_ctf CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Refresh the database list and select `hnu_ctf`. Use **File → Load SQL file** to open [database_schema.sql](database_schema.sql) from the repository root. Run the entire file with **F9**. Run `SHOW TABLES;` to confirm that all 14 tables exist. The schema contains no accounts, passwords, event content, or submissions. Keep database exports and local credentials out of Git.
 
 For XAMPP, start MySQL from the control panel and match the configured port in PHP. Run only one database server per port.
 
-### Step 3. Install dependencies and build the UI
+### Step 3. Create the first administrator
+
+From the repository root in Laragon Terminal, replace `event_admin` with your chosen username and run this command once.
+
+```cmd
+php scripts/create-admin.php event_admin
+```
+
+Save the generated password in a password manager before closing the terminal. The command stores only a password hash and refuses to run if an administrator already exists. There is no default login.
+
+### Step 4. Install dependencies and build the UI
 
 ~~~cmd
 cd frontend
@@ -178,6 +198,8 @@ cd ..
 From the repository root, run `php -S 127.0.0.1:8000 router.php`.
 
 Open [the local app](http://127.0.0.1:8000). Keep the terminal open. PHP serves both the built UI and API, so Apache is optional.
+
+Sign in with the administrator you created. An empty event is expected. Use **Accounts** to add staff and teams, then use the admin interface to add your own event content. No files from a previous event are required.
 
 ### Terminal 2. Start the React frontend for development
 
