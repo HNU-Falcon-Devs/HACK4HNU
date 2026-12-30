@@ -5,6 +5,7 @@ import {
 } from 'recharts';
 import { api } from '../services/api';
 import TeamAnalyticsCharts from '../components/TeamAnalyticsCharts';
+import SaveStats from '../components/SaveStats';
 
 function formatChartTime(ts) {
   if (!ts) return '00:00';
@@ -170,7 +171,11 @@ export default function ProfilePage({ user }) {
       </div>
 
       {/* Personal Analytics: CTFd Solves/Fails & Category Breakdown Bars */}
-      <TeamAnalyticsCharts charts={data?.personal_charts || data?.charts} solvedChallenges={mySolves} />
+      <TeamAnalyticsCharts charts={data?.personal_charts || data?.charts} solvedChallenges={mySolves}>
+        <SaveStats type="Profile" name={playerKey} teamName={user?.team_name} ready={!!team}
+          points={myPoints} solved={mySolvedCount} members={[{ username: playerKey, points: myPoints }]}
+          series={chartSeries} charts={data?.personal_charts} solves={mySolves} />
+      </TeamAnalyticsCharts>
 
       {/* Personal Solves Modal (when clicking player name) */}
       {showSolvesModal && createPortal(

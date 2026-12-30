@@ -5,6 +5,7 @@ import {
 } from 'recharts';
 import { api } from '../services/api';
 import TeamAnalyticsCharts from '../components/TeamAnalyticsCharts';
+import SaveStats from '../components/SaveStats';
 
 const MEMBER_COLORS = ['#10b981', '#eab308', '#38bdf8', '#a78bfa'];
 
@@ -254,7 +255,11 @@ export default function LeaderboardPage({ currentUser }) {
         </div>
 
         {/* Team Analytics (CTFd Solves/Fails & Category Breakdown Bars) */}
-        <TeamAnalyticsCharts charts={data?.charts} solvedChallenges={team.solved_challenges} />
+        <TeamAnalyticsCharts charts={data?.charts} solvedChallenges={team.solved_challenges}>
+          <SaveStats type="Team" name={team.team_name} ready={!!data?.team}
+            points={team.total_points} solved={team.challenges_solved} members={sortedMembers}
+            series={chartSeries} charts={data?.charts} solves={chronoSolves} />
+        </TeamAnalyticsCharts>
 
         {/* Player Solves Modal (shows ONLY what the clicked player solved) */}
         {selectedPlayer && createPortal(

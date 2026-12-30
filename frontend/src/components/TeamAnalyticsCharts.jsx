@@ -20,7 +20,7 @@ function formatPct(value, total) {
   return Number.isInteger(pct) ? `${pct}%` : `${pct.toFixed(2)}%`;
 }
 
-export default function TeamAnalyticsCharts({ charts, solvedChallenges = [] }) {
+export default function TeamAnalyticsCharts({ charts, solvedChallenges = [], children }) {
   const rawList = charts?.success_vs_failed || [];
   const successfulCount = Number(rawList.find(d => d.name === 'Successful')?.value ?? 0);
   const failedCount = Number(rawList.find(d => d.name === 'Failed')?.value ?? 0);
@@ -81,6 +81,7 @@ export default function TeamAnalyticsCharts({ charts, solvedChallenges = [] }) {
             <span>Fails ({formatPct(failedCount, totalSubmissions)})</span>
           </div>
         </div>
+        {children}
       </div>
 
       {/* Right Bar: Category Breakdown */}

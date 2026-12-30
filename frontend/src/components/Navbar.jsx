@@ -213,7 +213,7 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, dbConn
                     <p className="text-[11px] text-slate-400">Signed in as</p>
                     <p className="text-sm font-bold text-slate-100 truncate">{user?.username}</p>
                     <p className="text-xs text-[#10b981] font-mono font-medium truncate mt-0.5">
-                      {isAdmin ? 'Administrator' : `Team: ${teamDisplay}`}
+                      {isAdmin ? 'Administrator' : teamDisplay}
                     </p>
                     <span className="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-950/60 border border-[#10b981]/40 font-mono text-[#10b981] font-bold uppercase">
                       {user?.role}
