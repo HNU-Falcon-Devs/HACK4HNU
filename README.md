@@ -307,7 +307,7 @@ Check that both machines use the same private network. Confirm the host IPv4 add
   <img src="https://contrib.rocks/image?repo=HNU-Falcon-Devs/HACK4HNU" alt="View Hack4HNU contributors on GitHub" />
 </a>
 
-### Developers
+### Admin
 
 
 | Name    | Role                    |
